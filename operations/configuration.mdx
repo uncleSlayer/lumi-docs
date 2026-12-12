@@ -8,13 +8,13 @@ locally, from `.env`.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `EMBEDDING_MODEL` | `bge-base-en-v1.5` | The embedding model, for chunks and questions alike (768 dimensions) |
+| `EMBEDDING_MODEL` | `bge-base-en-v1.5` | The embedding model, for chunks and questions alike. Must be registered in `lumi.embeddings.MODELS` (e.g. `bge-base-en-v1.5` [768-d], `bge-large-en-v1.5` [1024-d], or `bge-m3` [1024-d]) |
 | `EMBEDDING_API_URL` | `https://api.tessellate.example/v1` | The embeddings API |
 | `EMBEDDING_API_KEY` | none | API key for the embeddings API (secret) |
 | `QDRANT_URL` | `http://localhost:6333` | Qdrant. Prod: `http://qdrant-lumi.prod.lumenfold.internal:6333` |
 | `QDRANT_API_KEY` | none | Qdrant API key (secret) |
 | `COLLECTION_ALIAS` | `lumi_chunks` | The alias Lumi reads and writes through (prod: points at `lumi_chunks_v1`) |
-| `UPSERT_BATCH_SIZE` | `256` | Points per upsert request (~3 MB per request; Qdrant refuses requests over 32 MB) |
+| `UPSERT_BATCH_SIZE` | `256` | Points per upsert request (~3–3.5 MB per request; Qdrant refuses requests over 32 MB) |
 | `SOURCES_DIR` | `/var/lib/lumi/sources` | Where the exported sources live, one folder per source |
 | `SLACK_BOT_TOKEN` | none | The bot's token (secret) |
 | `SLACK_SIGNING_SECRET` | none | Verifies requests from Slack (secret) |
@@ -23,7 +23,9 @@ locally, from `.env`.
 
 `QDRANT_COLLECTION` was replaced by `COLLECTION_ALIAS` in June 2026 (SRE-961).
 
-There is no setting for the vector size: it comes from `EMBEDDING_MODEL`. Changing `EMBEDDING_MODEL` in prod is a
-migration, not a config change: see [Embeddings and Qdrant](/architecture/embeddings-and-qdrant).
+There is no setting for the vector size: it comes from `EMBEDDING_MODEL` via `lumi.embeddings.MODELS`. Changing
+`EMBEDDING_MODEL` in prod is a migration, not a config change: run `python -m lumi.migrate`. If the new model's
+vector size differs from the live collection, the app fails at startup with `DimensionMismatch`. See
+[Embeddings and Qdrant](/architecture/embeddings-and-qdrant).
 
 Secrets are never committed. Ask SRE to change a prod value.
